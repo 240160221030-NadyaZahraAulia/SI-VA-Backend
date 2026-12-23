@@ -20,7 +20,6 @@ Sistem memiliki dua resource utama, yaitu Anggota dan Absensi. Data absensi terh
 - **Prisma ORM 7** – Mengelola operasi database.
 - **SQLite** – Menyimpan data anggota dan absensi.
 - **Postman** – Menguji endpoint REST API.
-- **cURL** – Mengirim request HTTP melalui terminal.
 
 ## 3. Struktur Folder
 
@@ -41,17 +40,14 @@ Sistem memiliki dua resource utama, yaitu Anggota dan Absensi. Data absensi terh
 │   └── service/
 │       ├── anggota.service.ts
 │       └── absensi.service.ts
-├── ss/
 ├── .env
 ├── .env.example
 ├── app.ts
 ├── client.ts
-├── package-lock.json
 ├── package.json
 ├── prisma.config.ts
-├── README.md
 ├── server.ts
-└── tsconfig.json
+└── README.md
 ```
 
 ## 4. Cara Menjalankan Proyek
@@ -63,7 +59,7 @@ Pastikan Node.js dan npm sudah terpasang pada komputer.
 Buka terminal pada folder proyek, kemudian jalankan:
 
 ```bash
-npm.cmd install
+npm install
 ```
 
 ### B. Konfigurasi Environment
@@ -92,13 +88,7 @@ Migrasi digunakan untuk membuat tabel database berdasarkan struktur model pada `
 ### E. Menjalankan Server
 
 ```bash
-npm.cmd run dev
-```
-
-Server berjalan pada alamat:
-
-```text
-http://localhost:3008
+npm run dev
 ```
 
 ### F. Mengakses API
@@ -128,22 +118,22 @@ Sistem menggunakan pola pemisahan Route, Controller, dan Service agar setiap bag
 Alur kerja sistem:
 
 ```text
-Pengguna / Postman / cURL
-          |
-          v
-        Routes
-          |
-          v
-      Controller
-          |
-          v
-        Service
-          |
-          v
-      Prisma ORM
-          |
-          v
-     Database SQLite
+Pengguna / Postman
+        |
+        v
+      Routes
+        |
+        v
+    Controller
+        |
+        v
+      Service
+        |
+        v
+    Prisma ORM
+        |
+        v
+   Database SQLite
 ```
 
 ## 6. Struktur Data dan Relasi
@@ -183,8 +173,6 @@ Status kehadiran yang digunakan meliputi:
 
 Model Anggota dan Absensi memiliki relasi one-to-many. Artinya, satu anggota dapat memiliki lebih dari satu data absensi, sedangkan setiap data absensi terhubung dengan satu anggota.
 
-Pada respons API Absensi, informasi anggota juga ditampilkan melalui relasi, meliputi ID anggota, NIM, nama, dan jabatan.
-
 ## 7. Daftar Endpoint API
 
 ### A. Endpoint Anggota
@@ -214,244 +202,108 @@ Pada respons API Absensi, informasi anggota juga ditampilkan melalui relasi, mel
 | GET | `/` | Menampilkan informasi API |
 | GET | `/api/health` | Memeriksa koneksi API dan database |
 
-## 8. Contoh Pengujian API Menggunakan cURL
+## 8. Contoh Pengujian API
 
-Pengujian API dilakukan menggunakan cURL melalui terminal PowerShell. Seluruh request menggunakan alamat dasar `http://localhost:3008`.
+Pengujian API dapat dilakukan menggunakan Postman atau `curl`. Semua contoh di bawah
+memakai base URL `http://localhost:3008` (sesuai `PORT` pada `.env.example` dan
+`server.ts`). Format body adalah JSON.
 
-### A. Pengujian Endpoint Anggota
+### A. POST – Menambahkan Anggota
 
-**1. GET – Menampilkan Semua Anggota**
+**Endpoint:**
 
-```powershell
-curl.exe -i http://localhost:3008/anggota
+```text
+POST http://localhost:3008/anggota
 ```
 
-Respons yang diharapkan: `200 OK`.
+**Body (JSON):**
 
-**2. POST – Menambahkan Anggota**
-
-```powershell
-curl.exe -i -X POST http://localhost:3008/anggota `
--H "Content-Type: application/json" `
--d '{"id_anggota":"AGT004","nama":"Contoh Anggota","nim":"240160221015","jabatan":"Anggota"}'
+```json
+{
+  "id_anggota": "AGT001",
+  "nama": "Kim Taehyung",
+  "nim": "260160221012",
+  "jabatan": "Ketua"
+}
 ```
 
 Respons yang diharapkan: `201 Created`.
 
-**3. GET – Detail Anggota**
+### B. GET – Menampilkan Semua Anggota
 
-```powershell
-curl.exe -i http://localhost:3008/anggota/AGT001
+```text
+GET http://localhost:3008/anggota
 ```
 
 Respons yang diharapkan: `200 OK`.
 
-**4. PATCH – Memperbarui Anggota**
+### C. GET – Detail Anggota
 
-```powershell
-curl.exe -i -X PATCH http://localhost:3008/anggota/AGT001 `
--H "Content-Type: application/json" `
--d '{"jabatan":"Wakil Ketua"}'
+```text
+GET http://localhost:3008/anggota/AGT001
 ```
 
 Respons yang diharapkan: `200 OK`.
 
-**5. DELETE – Menghapus Anggota**
+### D. PATCH – Memperbarui Anggota
 
-```powershell
-curl.exe -i -X DELETE http://localhost:3008/anggota/AGT004
+```text
+PATCH http://localhost:3008/anggota/AGT001
 ```
 
-Respons yang diharapkan: `204 No Content`, apabila anggota tidak memiliki data absensi yang masih terhubung.
-
-### B. Pengujian Endpoint Absensi
-
-**1. GET – Menampilkan Semua Data Absensi**
-
-```powershell
-curl.exe -i http://localhost:3008/absensi
-```
-
-Respons yang diharapkan: `200 OK`.
-
-**2. POST – Menambahkan Data Absensi**
-
-```powershell
-curl.exe -i -X POST http://localhost:3008/absensi `
--H "Content-Type: application/json" `
--d '{"id_absensi":"ABS002","id_anggota":"AGT002","kegiatan":"Rapat Pembahasan LDKM","tanggal":"2026-09-27","status":"Hadir"}'
-```
-
-Respons yang diharapkan: `201 Created`.
-
-Contoh response berdasarkan hasil pengujian Postman:
+Body:
 
 ```json
 {
-  "success": true,
-  "message": "Data absensi berhasil ditambahkan",
-  "data": {
-    "id_absensi": "ABS002",
-    "id_anggota": "AGT002",
-    "kegiatan": "Rapat Pembahasan LDKM",
-    "tanggal": "2026-09-27",
-    "status": "Hadir",
-    "anggota": {
-      "id_anggota": "AGT002",
-      "nim": "260160221013",
-      "nama": "Kim Jennie",
-      "jabatan": "Wakil Ketua"
-    }
-  }
+  "jabatan": "Wakil Ketua"
 }
 ```
 
-**3. GET – Detail Absensi**
-
-```powershell
-curl.exe -i http://localhost:3008/absensi/ABS003
-```
-
 Respons yang diharapkan: `200 OK`.
 
-Contoh response berdasarkan hasil pengujian Postman:
-
-```json
-{
-  "success": true,
-  "data": {
-    "id_absensi": "ABS003",
-    "id_anggota": "AGT003",
-    "kegiatan": "Rapat Program Kerja",
-    "tanggal": "2026-09-28",
-    "status": "Izin",
-    "anggota": {
-      "id_anggota": "AGT003",
-      "nim": "260160221014",
-      "nama": "Park Jimin",
-      "jabatan": "Sekretaris"
-    }
-  }
-}
-```
-
-**4. PATCH – Memperbarui Data Absensi**
-
-```powershell
-curl.exe -i -X PATCH http://localhost:3008/absensi/ABS003 `
--H "Content-Type: application/json" `
--d '{"status":"Hadir"}'
-```
-
-Respons yang diharapkan: `200 OK`.
-
-Contoh response berdasarkan hasil pengujian Postman:
-
-```json
-{
-  "success": true,
-  "message": "Data absensi berhasil diperbarui",
-  "data": {
-    "id_absensi": "ABS003",
-    "id_anggota": "AGT003",
-    "kegiatan": "Rapat Program Kerja",
-    "tanggal": "2026-09-28",
-    "status": "Hadir",
-    "anggota": {
-      "id_anggota": "AGT003",
-      "nim": "260160221014",
-      "nama": "Park Jimin",
-      "jabatan": "Sekretaris"
-    }
-  }
-}
-```
-
-**5. DELETE – Menghapus Data Absensi**
-
-```powershell
-curl.exe -i -X DELETE http://localhost:3008/absensi/ABS003
-```
-
-Respons yang diharapkan: `204 No Content`.
-
-Sesuai hasil pengujian Postman, penghapusan berhasil dilakukan tanpa mengembalikan response body.
-
-### C. Pengujian Endpoint Umum
-
-**1. GET – Informasi API**
-
-```powershell
-curl.exe -i http://localhost:3008/
-```
-
-Respons yang diharapkan: `200 OK`.
-
-**2. GET – Pemeriksaan Kesehatan API**
-
-```powershell
-curl.exe -i http://localhost:3008/api/health
-```
-
-Respons yang diharapkan: `200 OK`.
-
-### D. Pengujian Error Handling
-
-Pengujian error handling dilakukan untuk memastikan API dapat mendeteksi kesalahan input dan memberikan status HTTP yang sesuai.
-
-**1. Pengujian 400 Bad Request**
-
-Pengujian dilakukan dengan mengirimkan request POST ke endpoint `/absensi` tanpa menyertakan field `id_absensi` yang merupakan field wajib.
-
-Endpoint:
+### E. POST – Menambahkan Absensi
 
 ```text
 POST http://localhost:3008/absensi
 ```
 
-Request Body:
+Body:
 
 ```json
 {
-  "id_anggota": "AGT004",
-  "nama": "Park Chae-young",
-  "nim": "260160221014",
-  "jabatan": ""
+  "id_absensi": "ABS001",
+  "id_anggota": "AGT001",
+  "kegiatan": "Rapat Pembahasan LDKM",
+  "tanggal": "2026-11-04",
+  "status": "Hadir"
 }
 ```
 
-Perintah cURL:
+Respons yang diharapkan: `201 Created`.
 
-```powershell
-curl.exe -i -X POST http://localhost:3008/absensi `
--H "Content-Type: application/json" `
--d '{"id_anggota":"AGT004","nama":"Park Chae-young","nim":"260160221014","jabatan":""}'
-```
-
-Response berdasarkan hasil pengujian Postman:
-
-```json
-{
-  "success": false,
-  "message": "Field 'id_absensi' wajib diisi dan tidak boleh kosong"
-}
-```
-
-Hasil pengujian: `400 Bad Request`.
-
-Pengujian menunjukkan bahwa API berhasil mendeteksi field `id_absensi` yang tidak disertakan dalam request body dan mengembalikan pesan kesalahan yang sesuai.
-
-**2. Pengujian 404 Not Found**
-
-Pengujian dilakukan dengan mencari data absensi menggunakan ID yang tidak terdaftar.
-
-Endpoint:
+### F. GET – Menampilkan Semua Absensi
 
 ```text
-PATCH http://localhost:3008/absensi/ABS005
+GET http://localhost:3008/absensi
 ```
 
-Request Body:
+Respons yang diharapkan: `200 OK`.
+
+### G. GET – Detail Absensi
+
+```text
+GET http://localhost:3008/absensi/ABS003
+```
+
+Respons yang diharapkan: `200 OK`.
+
+### H. PATCH – Memperbarui Absensi
+
+```text
+PATCH http://localhost:3008/absensi/ABS003
+```
+
+Body:
 
 ```json
 {
@@ -459,26 +311,115 @@ Request Body:
 }
 ```
 
-Perintah cURL:
+Respons yang diharapkan: `200 OK`.
 
-```powershell
-curl.exe -i -X PATCH http://localhost:3008/absensi/ABS005 `
--H "Content-Type: application/json" `
--d '{"status":"Hadir"}'
+### I. DELETE – Menghapus Absensi
+
+```text
+DELETE http://localhost:3008/absensi/ABS001
 ```
 
-Response berdasarkan hasil pengujian Postman:
+Respons yang diharapkan: `204 No Content`.
 
-```json
-{
-  "success": false,
-  "message": "Data absensi dengan ID 'ABS005' tidak ditemukan"
-}
+### J. DELETE – Menghapus Anggota
+
+```text
+DELETE http://localhost:3008/anggota/AGT001
 ```
 
-Hasil pengujian: `404 Not Found`.
+Respons yang diharapkan: `204 No Content` jika anggota tidak memiliki data absensi yang masih terhubung.
 
-Respons tersebut menunjukkan bahwa API berhasil mendeteksi data absensi dengan ID `ABS005` tidak ditemukan di dalam database.
+### K. Contoh Perintah `curl` (Seluruh Endpoint)
+
+Jalankan server terlebih dahulu (`npm run dev`), lalu gunakan perintah berikut di terminal lain.
+
+**Endpoint umum**
+
+```bash
+curl http://localhost:3008/
+curl http://localhost:3008/api/health
+```
+
+**Anggota — GET list & detail**
+
+```bash
+curl http://localhost:3008/anggota
+curl http://localhost:3008/anggota/AGT001
+```
+
+**Anggota — POST (201)**
+
+```bash
+curl -X POST http://localhost:3008/anggota \
+  -H "Content-Type: application/json" \
+  -d '{"id_anggota":"AGT001","nama":"Kim Taehyung","nim":"260160221012","jabatan":"Ketua"}'
+```
+
+**Anggota — PATCH (200)**
+
+```bash
+curl -X PATCH http://localhost:3008/anggota/AGT001 \
+  -H "Content-Type: application/json" \
+  -d '{"jabatan":"Wakil Ketua"}'
+```
+
+**Anggota — DELETE (204)**
+
+```bash
+curl -i -X DELETE http://localhost:3008/anggota/AGT001
+```
+
+**Absensi — GET list & detail**
+
+```bash
+curl http://localhost:3008/absensi
+curl http://localhost:3008/absensi/ABS001
+```
+
+**Absensi — POST (201)**
+
+```bash
+curl -X POST http://localhost:3008/absensi \
+  -H "Content-Type: application/json" \
+  -d '{"id_absensi":"ABS001","id_anggota":"AGT001","kegiatan":"Rapat Pembahasan LDKM","tanggal":"2026-11-04","status":"Hadir"}'
+```
+
+**Absensi — PATCH (200)**
+
+```bash
+curl -X PATCH http://localhost:3008/absensi/ABS001 \
+  -H "Content-Type: application/json" \
+  -d '{"status":"Izin"}'
+```
+
+**Absensi — DELETE (204)**
+
+```bash
+curl -i -X DELETE http://localhost:3008/absensi/ABS001
+```
+
+**Contoh 400 — field `status` tidak valid**
+
+```bash
+curl -i -X POST http://localhost:3008/absensi \
+  -H "Content-Type: application/json" \
+  -d '{"id_absensi":"ABS002","id_anggota":"AGT001","kegiatan":"Rapat","tanggal":"2026-11-04","status":"Hadir Sekali"}'
+```
+
+Respons: `400 Bad Request` dengan pesan
+`"Field 'status' wajib berupa Hadir, Izin, atau Sakit"`.
+
+![Bukti pengujian 400](ss/07-Post%20400.PNG)
+
+**Contoh 404 — data tidak ditemukan**
+
+```bash
+curl -i http://localhost:3008/anggota/AGT999
+```
+
+Respons: `404 Not Found`.
+
+![Bukti pengujian 404](ss/08-404.PNG)
 
 ## 9. Penanganan Kesalahan
 
@@ -489,68 +430,15 @@ API memiliki mekanisme penanganan kesalahan untuk memberikan respons yang sesuai
 | 200 OK | Request berhasil |
 | 201 Created | Data berhasil ditambahkan |
 | 204 No Content | Data berhasil dihapus |
-| 400 Bad Request | Input atau field wajib tidak valid |
+| 400 Bad Request | Input atau format JSON tidak valid |
 | 404 Not Found | Data atau endpoint tidak ditemukan |
 | 409 Conflict | Terjadi konflik data |
 | 500 Internal Server Error | Terjadi kesalahan pada server |
 
-Penanganan kesalahan diterapkan agar API dapat memberikan informasi yang sesuai ketika terjadi kesalahan pada request, seperti input yang tidak valid, data yang tidak ditemukan, atau konflik data.
-
-## 10. Bukti Pengujian API
-
-Pengujian API dilakukan menggunakan Postman untuk memastikan setiap endpoint dapat menjalankan fungsinya sesuai dengan kebutuhan sistem.
-
-Bukti pengujian pada resource Absensi:
-
-### A. POST – Menambahkan Data Absensi
-
-![POST Absensi](ss/02-Post-Absensi.PNG)
-
-Hasil pengujian menunjukkan bahwa data absensi berhasil ditambahkan dengan status `201 Created`. Respons juga menampilkan informasi anggota yang terhubung dengan data absensi.
-
-### B. GET – Menampilkan Seluruh Data Absensi
-
-![GET Semua Absensi](ss/03-Get-absensi.PNG)
-
-Hasil pengujian menunjukkan bahwa seluruh data absensi berhasil ditampilkan dengan status `200 OK`.
-
-### C. GET – Menampilkan Detail Absensi
-
-![GET Detail Absensi](ss/04-Get-ABS.PNG)
-
-Hasil pengujian menunjukkan bahwa detail absensi berdasarkan ID berhasil ditampilkan dengan status `200 OK`.
-
-### D. PATCH – Memperbarui Data Absensi
-
-![PATCH Absensi](ss/05-Patch.PNG)
-
-Hasil pengujian menunjukkan bahwa data absensi berhasil diperbarui dengan status `200 OK`.
-
-### E. DELETE – Menghapus Data Absensi
-
-![DELETE Absensi](ss/06-Del-AbS.PNG)
-
-Hasil pengujian menunjukkan bahwa data absensi berhasil dihapus dengan status `204 No Content`.
-
-### F. Pengujian 400 Bad Request
-
-![400 Bad Request](ss/07-Post%20400.PNG)
-
-Hasil pengujian menunjukkan bahwa API berhasil mendeteksi field `id_absensi` yang tidak disertakan pada request body dan memberikan respons `400 Bad Request`.
-
-### G. Pengujian 404 Not Found
-
-![404 Not Found](ss/08-404.PNG)
-
-Hasil pengujian menunjukkan bahwa API berhasil mendeteksi data absensi dengan ID `ABS005` yang tidak ditemukan dan memberikan respons `404 Not Found`.
-
-
-## 11. Kesimpulan
+## 10. Kesimpulan
 
 REST API Sistem Informasi Absensi Organisasi dikembangkan untuk membantu pengelolaan data anggota dan pencatatan kehadiran dalam kegiatan organisasi.
 
 Dengan menggunakan Node.js, Express.js, TypeScript, Prisma ORM, dan SQLite, sistem dapat menjalankan operasi CRUD pada resource Anggota dan Absensi.
 
 Penerapan pola Route, Controller, dan Service membuat struktur aplikasi lebih terorganisasi dan memudahkan pengembangan serta pemeliharaan sistem. Relasi antara Anggota dan Absensi juga memungkinkan pencatatan kehadiran setiap anggota secara terstruktur.
-
-Pengujian menggunakan Postman dan cURL dilakukan untuk memastikan setiap endpoint dapat menjalankan fungsinya serta memberikan status HTTP sesuai dengan hasil request.
